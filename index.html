@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EduSmart</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ SIDEBAR NAVIGATION ============ -->
+<nav class="side" id="nav" aria-label="Main">
+  <div class="brand">Edu<i>Smart</i></div>
+  <a href="#dashboard" data-v="dashboard">Dashboard</a>
+  <a href="#subjects" data-v="subjects">Subjects</a>
+  <a href="#assignments" data-v="assignments">Assignments</a>
+  <a href="#grades" data-v="grades">Grades</a>
+  <a href="#timetable" data-v="timetable">Timetable</a>
+  <a href="#planner" data-v="planner">Planner</a>
+</nav>
+
+<main id="main">
+
+  <!-- ============ DASHBOARD ============ -->
+  <section data-view="dashboard" hidden>
+
+    <!-- Shown when there are no subjects yet -->
+    <div id="dash-welcome" hidden>
+      <header class="hd">
+        <div>
+          <h1>Welcome to EduSmart</h1>
+          <p class="mut">Keep subjects, deadlines and grades in one place.</p>
+        </div>
+      </header>
+      <div class="empty">
+        <h3>No subjects yet</h3>
+        <p class="mut">Add your first subject, or explore with sample data.</p>
+        <div class="row">
+          <button class="btn" data-act="add-sub">Add a subject</button>
+          <button class="btn ghost" data-act="sample">Load sample data</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shown once there is at least one subject -->
+    <div id="dash-main" hidden>
+      <header class="hd">
+        <div>
+          <h1>Dashboard</h1>
+          <p class="mut">Your week at a glance.</p>
+        </div>
+        <button class="btn" data-act="add-asg">Add assignment</button>
+      </header>
+
+      <!-- 7-day strip (filled by JS using #tpl-day) -->
+      <div class="strip" id="strip" aria-label="Assignments due this week"></div>
+
+      <div class="tiles">
+        <div class="tile"><span class="mut sm">Enrolled subjects</span><b id="t-subjects"></b><em class="sm mut">&nbsp;</em></div>
+        <div class="tile"><span class="mut sm">Pending</span><b id="t-pending"></b><em class="sm mut" id="t-pending-sub"></em></div>
+        <div class="tile"><span class="mut sm">Completed</span><b id="t-done"></b><em class="sm mut">&nbsp;</em></div>
+        <div class="tile"><span class="mut sm">Average score</span><b id="t-avg"></b><em class="sm mut" id="t-avg-sub"></em></div>
+      </div>
+
+      <div class="two">
+        <div class="panel">
+          <h3>Due soon</h3>
+          <ul class="list" id="due-soon"></ul>
+          <p class="mut" id="due-empty" hidden>Nothing pending. Enjoy the free time.</p>
+        </div>
+
+        <div>
+          <div class="panel">
+            <h3>Performance by subject</h3>
+            <div id="perf-bars"></div>
+            <p class="mut" id="perf-empty" hidden>Add grades to see your progress here.</p>
+          </div>
+          <div class="panel">
+            <h3>Today’s classes</h3>
+            <div id="today-classes"></div>
+            <p class="mut" id="today-empty" hidden>No classes scheduled today.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SUBJECTS ============ -->
+  <section data-view="subjects" hidden>
+    <header class="hd">
+      <div>
+        <h1>Subjects</h1>
+        <p class="mut">Your enrolled courses.</p>
+      </div>
+      <button class="btn" data-act="add-sub">Add subject</button>
+    </header>
+
+    <div class="empty" id="subjects-empty" hidden>
+      <h3>No subjects yet</h3>
+      <p class="mut">Add a subject with a name, code and description.</p>
+      <div class="row"><button class="btn" data-act="add-sub">Add a subject</button></div>
+    </div>
+
+    <div class="grid" id="subjects-grid" hidden></div>
+  </section>
+
+  <!-- ============ ASSIGNMENTS ============ -->
+  <section data-view="assignments" hidden>
+    <header class="hd">
+      <div>
+        <h1>Assignments</h1>
+        <p class="mut">Search and filter your work.</p>
+      </div>
+      <button class="btn" data-act="add-asg">Add assignment</button>
+    </header>
+
+    <div class="empty" id="asg-nosub" hidden>
+      <h3>Add a subject first</h3>
+      <p class="mut">Assignments, grades and classes belong to a subject.</p>
+      <div class="row"><button class="btn" data-act="add-sub">Add a subject</button></div>
+    </div>
+
+    <div id="asg-main" hidden>
+      <div class="bar-tools">
+        <input id="q" type="search" placeholder="Search assignments" aria-label="Search">
+        <select id="fs" aria-label="Subject" data-subjects>
+          <option value="">All subjects</option>
+        </select>
+        <select id="ft" aria-label="Status">
+          <option value="">Any status</option>
+          <option value="pending">Pending</option>
+          <option value="done">Completed</option>
+        </select>
+        <select id="fw" aria-label="Deadline">
+          <option value="">Any deadline</option>
+          <option value="overdue">Overdue</option>
+          <option value="today">Due today</option>
+          <option value="week">Next 7 days</option>
+          <option value="later">Later</option>
+        </select>
+      </div>
+
+      <ul class="list" id="alist"></ul>
+
+      <div class="empty" id="asg-nomatch" hidden>
+        <h3>No matches</h3>
+        <p class="mut">Try a different search or clear the filters.</p>
+        <div class="row"><button class="btn ghost" data-act="clear">Clear filters</button></div>
+      </div>
+      <div class="empty" id="asg-none" hidden>
+        <h3>No assignments yet</h3>
+        <p class="mut">Add an assignment to start tracking deadlines.</p>
+        <div class="row"><button class="btn" data-act="add-asg">Add assignment</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GRADES ============ -->
+  <section data-view="grades" hidden>
+    <header class="hd">
+      <div>
+        <h1>Grades</h1>
+        <p class="mut">Scores and performance.</p>
+      </div>
+      <button class="btn" data-act="add-grade">Add grade</button>
+    </header>
+
+    <div class="empty" id="grades-nosub" hidden>
+      <h3>Add a subject first</h3>
+      <p class="mut">Assignments, grades and classes belong to a subject.</p>
+      <div class="row"><button class="btn" data-act="add-sub">Add a subject</button></div>
+    </div>
+
+    <div class="empty" id="grades-empty" hidden>
+      <h3>No grades yet</h3>
+      <p class="mut">Record a score to see averages and charts.</p>
+      <div class="row"><button class="btn" data-act="add-grade">Add a grade</button></div>
+    </div>
+
+    <div id="grades-main" hidden>
+      <div class="tiles">
+        <div class="tile"><span class="mut sm">Overall average</span><b id="g-avg"></b><em class="sm mut" id="g-avg-sub"></em></div>
+        <div class="tile"><span class="mut sm">Strongest</span><b id="g-best"></b><em class="sm mut" id="g-best-sub"></em></div>
+        <div class="tile" id="g-worst-tile"><span class="mut sm">Needs attention</span><b id="g-worst"></b><em class="sm mut" id="g-worst-sub"></em></div>
+        <div class="tile"><span class="mut sm">Grades recorded</span><b id="g-count"></b><em class="sm mut">&nbsp;</em></div>
+      </div>
+
+      <div class="panel">
+        <h3>Progress by subject</h3>
+        <div id="g-bars"></div>
+      </div>
+
+      <div class="panel">
+        <h3>All scores</h3>
+        <ul class="list" id="g-list"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TIMETABLE ============ -->
+  <section data-view="timetable" hidden>
+    <header class="hd">
+      <div>
+        <h1>Timetable</h1>
+        <p class="mut">Your weekly class schedule.</p>
+      </div>
+      <button class="btn" data-act="add-class">Add class</button>
+    </header>
+
+    <div class="empty" id="tt-nosub" hidden>
+      <h3>Add a subject first</h3>
+      <p class="mut">Assignments, grades and classes belong to a subject.</p>
+      <div class="row"><button class="btn" data-act="add-sub">Add a subject</button></div>
+    </div>
+
+    <div class="empty" id="tt-empty" hidden>
+      <h3>No classes scheduled</h3>
+      <p class="mut">Add classes to build your weekly timetable.</p>
+      <div class="row"><button class="btn" data-act="add-class">Add a class</button></div>
+    </div>
+
+    <div class="week" id="week" hidden>
+      <section class="col" data-day="0"><h3>Monday</h3><div class="col-body"></div><p class="mut sm col-none">No classes</p></section>
+      <section class="col" data-day="1"><h3>Tuesday</h3><div class="col-body"></div><p class="mut sm col-none">No classes</p></section>
+      <section class="col" data-day="2"><h3>Wednesday</h3><div class="col-body"></div><p class="mut sm col-none">No classes</p></section>
+      <section class="col" data-day="3"><h3>Thursday</h3><div class="col-body"></div><p class="mut sm col-none">No classes</p></section>
+      <section class="col" data-day="4"><h3>Friday</h3><div class="col-body"></div><p class="mut sm col-none">No classes</p></section>
+      <section class="col" data-day="5"><h3>Saturday</h3><div class="col-body"></div><p class="mut sm col-none">No classes</p></section>
+      <section class="col" data-day="6"><h3>Sunday</h3><div class="col-body"></div><p class="mut sm col-none">No classes</p></section>
+    </div>
+  </section>
+
+  <!-- ============ STUDY PLANNER ============ -->
+  <section data-view="planner" hidden>
+    <header class="hd">
+      <div>
+        <h1>Study planner</h1>
+        <p class="mut">Plan what to learn and when.</p>
+      </div>
+      <button class="btn" data-act="add-plan">Add activity</button>
+    </header>
+
+    <div class="empty" id="pl-empty" hidden>
+      <h3>No study plans yet</h3>
+      <p class="mut">Schedule a revision session, reading or practice block.</p>
+      <div class="row"><button class="btn" data-act="add-plan">Plan an activity</button></div>
+    </div>
+
+    <div id="pl-main" hidden>
+      <div class="tiles">
+        <div class="tile"><span class="mut sm">Next 7 days</span><b id="p-hours"></b><em class="sm mut" id="p-hours-sub"></em></div>
+        <div class="tile"><span class="mut sm">Completed</span><b id="p-done"></b><em class="sm mut" id="p-done-sub"></em></div>
+      </div>
+      <div id="pl-days"></div>
+    </div>
+  </section>
+
+</main>
+
+
+<!-- ============ DIALOGS (forms) ============ -->
+
+<dialog id="dlg-subject">
+  <form novalidate>
+    <h2>Add subject</h2>
+    <label>Subject name
+      <input name="name" required>
+      <small class="err" data-e="name"></small>
+    </label>
+    <label>Subject code
+      <input name="code" required>
+      <small class="err" data-e="code"></small>
+    </label>
+    <label>Description
+      <textarea name="desc" rows="3"></textarea>
+      <small class="err" data-e="desc"></small>
+    </label>
+    <div class="row">
+      <button type="button" class="btn ghost" data-act="close">Cancel</button>
+      <button class="btn">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-assignment">
+  <form novalidate>
+    <h2>Add assignment</h2>
+    <label>Title
+      <input name="title" required>
+      <small class="err" data-e="title"></small>
+    </label>
+    <label>Subject
+      <select name="sub" data-subjects></select>
+      <small class="err" data-e="sub"></small>
+    </label>
+    <label>Due date
+      <input name="due" type="date" required>
+      <small class="err" data-e="due"></small>
+    </label>
+    <label>Description
+      <textarea name="desc" rows="3"></textarea>
+      <small class="err" data-e="desc"></small>
+    </label>
+    <div class="row">
+      <button type="button" class="btn ghost" data-act="close">Cancel</button>
+      <button class="btn">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-grade">
+  <form novalidate>
+    <h2>Add grade</h2>
+    <label>Subject
+      <select name="sub" data-subjects></select>
+      <small class="err" data-e="sub"></small>
+    </label>
+    <label>Assessment name
+      <input name="title" required>
+      <small class="err" data-e="title"></small>
+    </label>
+    <label>Score
+      <input name="score" type="number" step="any" min="0" required>
+      <small class="err" data-e="score"></small>
+    </label>
+    <label>Maximum score
+      <input name="max" type="number" step="any" min="1" required>
+      <small class="err" data-e="max"></small>
+    </label>
+    <div class="row">
+      <button type="button" class="btn ghost" data-act="close">Cancel</button>
+      <button class="btn">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-class">
+  <form novalidate>
+    <h2>Add class</h2>
+    <label>Subject
+      <select name="sub" data-subjects></select>
+      <small class="err" data-e="sub"></small>
+    </label>
+    <label>Day
+      <select name="day">
+        <option value="0">Monday</option>
+        <option value="1">Tuesday</option>
+        <option value="2">Wednesday</option>
+        <option value="3">Thursday</option>
+        <option value="4">Friday</option>
+        <option value="5">Saturday</option>
+        <option value="6">Sunday</option>
+      </select>
+      <small class="err" data-e="day"></small>
+    </label>
+    <label>Starts
+      <input name="start" type="time" required>
+      <small class="err" data-e="start"></small>
+    </label>
+    <label>Ends
+      <input name="end" type="time" required>
+      <small class="err" data-e="end"></small>
+    </label>
+    <label>Room (optional)
+      <input name="room">
+      <small class="err" data-e="room"></small>
+    </label>
+    <div class="row">
+      <button type="button" class="btn ghost" data-act="close">Cancel</button>
+      <button class="btn">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-plan">
+  <form novalidate>
+    <h2>Add study activity</h2>
+    <label>Activity
+      <input name="title" required>
+      <small class="err" data-e="title"></small>
+    </label>
+    <label>Subject
+      <select name="sub" data-subjects>
+        <option value="">General</option>
+      </select>
+      <small class="err" data-e="sub"></small>
+    </label>
+    <label>Date
+      <input name="date" type="date" required>
+      <small class="err" data-e="date"></small>
+    </label>
+    <label>Minutes planned
+      <input name="mins" type="number" min="5" max="600" required>
+      <small class="err" data-e="mins"></small>
+    </label>
+    <label>Notes
+      <textarea name="notes" rows="3"></textarea>
+      <small class="err" data-e="notes"></small>
+    </label>
+    <div class="row">
+      <button type="button" class="btn ghost" data-act="close">Cancel</button>
+      <button class="btn">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-confirm">
+  <h2>Delete?</h2>
+  <p class="mut confirm-text" id="confirm-msg"></p>
+  <div class="row">
+    <button class="btn ghost" data-act="close">Cancel</button>
+    <button class="btn danger" data-act="confirm">Delete</button>
+  </div>
+</dialog>
+
+<div id="toast" role="status"></div>
+
+
+<!-- One day in the 7-day strip on the dashboard -->
+<template id="tpl-day">
+  <div class="day">
+    <span data-f="weekday"></span>
+    <b data-f="date"></b>
+    <em data-f="count"></em>
+  </div>
+</template>
+
+<!-- One assignment row -->
+<template id="tpl-assignment">
+  <li class="row-card">
+    <button class="chk" data-act="toggle-asg" aria-pressed="false" aria-label="Mark as completed"></button>
+    <div class="grow">
+      <b data-f="title"></b>
+      <p class="mut sm" data-f="desc"></p>
+      <p class="sm">
+        <span class="tag" data-f="subject"></span>
+        <span class="pill" data-f="status"></span>
+      </p>
+    </div>
+    <div class="acts">
+      <button class="lnk" data-act="edit-asg">Edit</button>
+      <button class="lnk bad" data-act="del-asg">Delete</button>
+    </div>
+  </li>
+</template>
+
+<!-- One subject card -->
+<template id="tpl-subject">
+  <article class="panel subject-card">
+    <span class="tag" data-f="code"></span>
+    <h3 data-f="name"></h3>
+    <p class="mut sm" data-f="desc"></p>
+    <p class="sm" data-f="summary"></p>
+    <button class="lnk" data-act="edit-sub">Edit</button>
+    <button class="lnk bad" data-act="del-sub">Delete</button>
+  </article>
+</template>
+
+<!-- One progress bar (performance by subject) -->
+<template id="tpl-bar">
+  <div class="bar">
+    <span data-f="name"></span>
+    <div class="trk"><i></i></div>
+    <b data-f="pct"></b>
+  </div>
+</template>
+
+<!-- One row in the "All scores" list -->
+<template id="tpl-grade">
+  <li class="row-card">
+    <div class="grow">
+      <b data-f="title"></b>
+      <p class="sm"><span class="tag" data-f="subject"></span></p>
+    </div>
+    <b data-f="score"></b>
+    <span class="pill grade-pill" data-f="pct"></span>
+    <button class="lnk bad" data-act="del-grade">Delete</button>
+  </li>
+</template>
+
+<!-- One class (used on the timetable and the dashboard) -->
+<template id="tpl-class">
+  <div class="cls">
+    <b data-f="subject"></b>
+    <div data-f="time"></div>
+    <div data-f="room"></div>
+    <button class="lnk bad" data-act="del-class" hidden>Remove</button>
+  </div>
+</template>
+
+<!-- One date group in the planner -->
+<template id="tpl-plan-day">
+  <div class="plan-day">
+    <h3 data-f="label"></h3>
+    <ul class="list"></ul>
+  </div>
+</template>
+
+<!-- One study activity -->
+<template id="tpl-plan">
+  <li class="row-card">
+    <button class="chk" data-act="toggle-plan" aria-pressed="false" aria-label="Toggle done"></button>
+    <div class="grow">
+      <b data-f="title"></b>
+      <p class="mut sm" data-f="notes"></p>
+      <p class="sm">
+        <span class="tag" data-f="subject"></span>
+        <span class="pill" data-f="mins"></span>
+      </p>
+    </div>
+    <button class="lnk bad" data-act="del-plan">Delete</button>
+  </li>
+</template>
+
+<script src="script.js"></script>
+</body>
+</html>
